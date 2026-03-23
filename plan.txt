@@ -1,0 +1,39 @@
+1. Project shell
+Create a folder and initialize Node + TypeScript the way you prefer (npm/pnpm/yarn).
+Add a .gitignore (node_modules, dist/build, .env).
+Pick ESM vs CommonJS once and stick to it (Drizzle/TS tooling is easier if you’re consistent).
+2. Dependencies (conceptual buckets)
+Runtime: express, pg (or postgres if you prefer that driver—Drizzle works with common drivers).
+Dev: typescript, @types/node, @types/express, a runner (tsx is convenient) or compile + node.
+Drizzle: drizzle-orm, drizzle-kit (for migrations/generate).
+Install what your chosen tutorial/stack uses for Drizzle + Postgres so versions stay compatible.
+
+3. TypeScript config
+Set rootDir / outDir (or use tsx and skip emit while developing).
+Enable strict (or plan to tighten later).
+Align module resolution with ESM/CJS choice.
+4. Environment
+.env (local only): DATABASE_URL for Postgres. Never commit secrets.
+One small config module that reads env and fails fast if DATABASE_URL is missing (you’ll write this).
+5. Express skeleton (before rate limiting)
+app + listen on a port from env.
+Health route (GET /health) returning 200—proves wiring.
+Central error middleware pattern (even stub)—saves time later.
+6. Postgres
+Run Postgres locally (Docker, Postgres.app, WSL, etc.)—whatever you already use.
+Confirm you can connect with psql or a GUI using the same URL you’ll put in DATABASE_URL.
+7. Drizzle + DB connection
+Create a single shared DB client (pool) used by the app.
+Create drizzle.config.ts pointing at your schema path and DB URL (Drizzle Kit expects this).
+Define a minimal schema (e.g. one dummy table or your first real table) so you can run generate/push/migrate successfully.
+8. Migrations workflow (pick one habit)
+Generate SQL migrations from schema (drizzle-kit generate) and apply (migrate), or
+push for fast local iteration only.
+For anything you might show in an interview, migrations read more “production” than push-only.
+
+9. Wire Drizzle into Express
+On startup, optionally await a simple query (e.g. SELECT 1) so boot fails if DB is down.
+Keep routes thin: handlers call small functions that take db.
+10. Only then: rate limiting domain
+Add tables for users / tiers / policies (whatever you designed).
+Add Redis later as a separate step so Postgres + Drizzle + Express are stable first.
